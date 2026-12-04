@@ -98,6 +98,16 @@
       });
     }
     for (const m of meshes) if (m.minZ < eyeZ + 36 && m.maxZ > eyeZ - 36) enqueue(m, m.verts);
+    for (const group of scene.groups) {
+      const offset = group.pose();
+      if (!offset) continue;
+      const [dx, dy, dz, yaw = 0] = offset;
+      const cs = Math.cos(yaw), sn = Math.sin(yaw);
+      for (const m of group.meshes) {
+        if (m.minZ + dz >= eyeZ + 36 || m.maxZ + dz <= eyeZ - 36) continue;
+        enqueue(m, m.verts.map(([x, y, z, u, v]) => [dx + x * cs + z * sn, y + dy, dz + z * cs - x * sn, u, v]));
+      }
+    }
     for (const projection of visible) {
       const pose = projectionPose(projection, time);
       for (const face of projection.faces) {

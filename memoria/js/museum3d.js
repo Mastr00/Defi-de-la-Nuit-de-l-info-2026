@@ -3,6 +3,8 @@
   const architecture = window.MemoriaArchitecture;
   const arcade = window.MemoriaArcade;
   const ui = window.MemoriaUI;
+  const service = window.MemoriaService;
+  const basement = window.MemoriaBasement;
   const $ = (id) => document.getElementById(id);
   const root = $('museum3d');
   const canvas = $('museum-view');
@@ -19,6 +21,16 @@
   let last = 0;
   let near = null;
   let nearCave = false;
+  let special = '';
+  let previousHint;
+  const actions = {
+    portrait: 'Lire le cartel',
+    printer: 'Appuyer',
+    register: 'Lire le registre',
+    breaker: 'Réarmer',
+    lift: 'Appeler la cabine',
+    guard: 'Lire la pancarte',
+  };
   let previousRoom = '';
   let projectionTime = 0;
 
@@ -40,14 +52,26 @@
     if (room) label = room.name;
     else if (atArcade) label = 'Borne d’arcade';
 
+    const below = navigation.pose.z >= basement.door;
+    if (below) label = navigation.pose.z < basement.landing ? 'Escalier de service' : 'Sous-sol 01';
     const locationChanged = label !== previousRoom;
     if (locationChanged) {
       $('m3-location').textContent = label;
-      $('m3-jump').value = room?.id ?? (atArcade ? 'arcade' : 'hall');
+      $('m3-jump').value = below ? 'basement' : (room?.id ?? (atArcade ? 'arcade' : 'hall'));
       previousRoom = label;
     }
     const cave = target === architecture.arcade && arcade.canEnterCave();
-    if (target !== near || locationChanged || cave !== nearCave) {
+    const action = service.target(navigation.pose);
+    const hint = service.caption(navigation.pose);
+    if (
+      target !== near ||
+      locationChanged ||
+      cave !== nearCave ||
+      action !== special ||
+      previousHint !== hint
+    ) {
+      special = action;
+      previousHint = hint;
       setInteraction(target, room, atArcade, cave);
     }
   }
@@ -61,10 +85,27 @@
     else if (atArcade) hint = 'Tournez-vous vers la borne pour jouer.';
     if (playing) hint = cave ? 'La serrure de la borne a cédé.' : 'Tux · Relais polaire';
     else if (target) hint = `${target.e.year} · ${target.e.title}`;
-    $('m3-read').disabled = !target;
-    $('m3-replay').hidden = !cave;
-    $('m3-action').textContent = cave ? 'Descendre' : playing ? 'Jouer' : 'Lire l’archive';
-    $('m3-hint').textContent = hint;
+    if (special)
+      hint = {
+        portrait: 'Portrait de Linus',
+        printer: 'Ne pas appuyer',
+        register: 'Main courante du hall',
+        breaker: 'Tableau électrique',
+        lift: 'Monte-charge de service',
+        guard: 'Personnel de sécurité',
+      }[special];
+    $('m3-read').disabled = !target && !special;
+    $('m3-replay').hidden = !cave || service.passageOpen();
+    $('m3-action').textContent =
+      actions[special] ??
+      (cave
+        ? service.passageOpen()
+          ? 'Jouer'
+          : 'Ouvrir le passage'
+        : playing
+          ? 'Jouer'
+          : 'Lire l’archive');
+    $('m3-hint').textContent = previousHint || hint;
   }
 
   function loop(t) {
@@ -73,8 +114,9 @@
     last = t;
     if (ui.reducedMotion()) projectionTime = 0;
     else if (!ui.isModalOpen()) projectionTime += dt;
-    if (canMove()) {
+    if (canMove() && !document.hidden) {
       navigation.walk(dt, controls.pressed);
+      service.update(navigation.pose, dt, ui.reducedMotion());
       updateLocationAndTarget();
     }
     renderer.render(navigation.pose, projectionTime);
@@ -137,19 +179,30 @@
   }
 
   function interact() {
-    if (!near || !canMove()) return;
-    if (near === architecture.arcade) openArcade();
+    if (!canMove()) return;
+    if (special) {
+      if (special === 'register') controls.release();
+      service.interact(special, navigation.pose, ui);
+      if (special === 'printer') ui.refreshJournal();
+      updateLocationAndTarget();
+      return;
+    }
+    if (!near) return;
+    if (near === architecture.arcade && arcade.canEnterCave() && !service.passageOpen()) {
+      service.startDoor();
+      canvas.focus();
+    } else if (near === architecture.arcade) openArcade();
     else {
       controls.release();
       ui.openExhibit(near.e.id);
     }
   }
 
-  function openArcade(replay = false) {
+  function openArcade() {
     if (!canMove() || near !== architecture.arcade) return;
     controls.release();
     cancelAnimationFrame(raf);
-    arcade.open(resumeFromArcade, { replay });
+    arcade.open(resumeFromArcade);
   }
 
   function resumeFromArcade() {
@@ -191,7 +244,13 @@
     $('m3-cancel').addEventListener('click', close);
     $('m3-start').addEventListener('click', () => showIntro(false));
     $('m3-read').addEventListener('click', interact);
-    $('m3-replay').addEventListener('click', () => openArcade(true));
+    $('m3-replay').addEventListener('click', openArcade);
+    $('m3-sound').addEventListener('click', async () => {
+      const enabled = await service.toggleSound();
+      $('m3-sound').textContent = enabled ? 'Son activé' : 'Son coupé';
+      $('m3-sound').setAttribute('aria-pressed', String(enabled));
+      canvas.focus();
+    });
     $('m3-carnet').addEventListener('click', () => {
       controls.release();
       ui.openCarnet();
@@ -200,6 +259,10 @@
     $('m3-verify').addEventListener('click', verifyGallery);
     $('m3-jump').append(...architecture.rooms.map((room) => new Option(room.name, room.id)));
     $('m3-jump').append(new Option('Borne d’arcade', 'arcade'));
+    const floorLabel = new Option('Sous-sol 01', 'basement');
+    floorLabel.disabled = true;
+    floorLabel.hidden = true;
+    $('m3-jump').append(floorLabel);
     $('m3-jump').addEventListener('change', jumpToRoom);
     canvas.addEventListener('webglcontextlost', resetRenderer);
   }

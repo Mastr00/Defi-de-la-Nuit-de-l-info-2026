@@ -291,55 +291,13 @@ body.m3-open {
   overflow: hidden;
 }
 
-#arcade-dialog[data-arcade-mode="cave"] {
-  background: #211b15;
-  color: #f3e7cb;
-  border-color: #9a8056;
-}
-
-#arcade-dialog[data-arcade-mode="cave"] .arcade-header {
-  border-color: #9a8056;
-}
-
-#arcade-dialog[data-arcade-mode="cave"] #arcade-exit {
-  border-color: #9a8056;
-  color: #f3e7cb;
-  background: #35291d;
-}
-
-#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
-#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0 50% 0 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(176deg, #342c25, #342c25 15px, #4c4031 16px, #342c25 17px);
-  border-inline-end: 2px solid #b68b53;
-  transition: transform 650ms cubic-bezier(0.65, 0, 0.3, 1);
-}
-
-#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
-  inset: 0 0 0 50%;
-  border-inline: 2px solid #b68b53;
-}
-
-#arcade-dialog[data-arcade-ready] .arcade-viewport::before {
-  transform: translateX(-101%);
-}
-
-#arcade-dialog[data-arcade-ready] .arcade-viewport::after {
-  transform: translateX(101%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
-  #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
-    transition: none;
-  }
-}
-
-.no-motion #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
-.no-motion #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
-  transition: none;
+.ticket-pocket { margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.ticket-pocket ul { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: .75rem; list-style: none; }
+.ticket-pocket li { max-width: 24ch; background: #ede3cb; color: #382f22; border-block: 2px dashed #998e77; padding: .8rem 1rem; }
+.ticket-pocket small, .tux-note small { font: .7rem monospace; letter-spacing: .07em; }
+.tux-note { border-left: 3px solid #86795d; padding-left: 1.2rem; }
+.tux-note p { max-width: 38ch; font: italic 1.2rem/1.6 Georgia, serif; }
+.service-register { padding: .65rem 1.8rem; margin-block: .7rem; border-block: 1px solid var(--line); }
+@media (max-width: 470px) {
+  .museum3d .m3-actions > button { padding-inline: 7px; font-size: .76rem; }
 }

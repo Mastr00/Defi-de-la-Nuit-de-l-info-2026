@@ -21,7 +21,9 @@
     const meshes = [];
     const beams = [];
     const projections = [];
-    const batches = new Map();
+    let batches = new Map();
+    const groups = [];
+    let destination = meshes;
     const sculpturePosition = { x: 0, y: 1.75, z: architecture.atrium.z };
     const white = makeTexture(2, 2, (context) => {
       context.fillStyle = 'white';
@@ -99,7 +101,7 @@
             pt((i + 1) / nx, (j + 1) / ny),
             pt(i / nx, (j + 1) / ny),
           ];
-          meshes.push({
+          destination.push({
             verts,
             color: beam ? blendedColor(rgb(color), rgb(color), 0.16) : color,
             beam,
@@ -116,11 +118,22 @@
           const buf = gl.createBuffer();
           gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-          const collection = finish === projectionFinish.beam ? beams : meshes;
+          const collection = finish === projectionFinish.beam ? beams : destination;
           collection.push({ buf, color, tex, finish, count: data.length / 8 });
         }
       }
       batches.clear();
+    }
+    // Each movable object keeps its own buffers. Both renderers use the same world offset.
+    function group(pose, build) {
+      const parent = batches, previous = destination;
+      batches = new Map();
+      destination = [];
+      build();
+      if (gl) sealGeometry();
+      groups.push({ pose, meshes: destination });
+      destination = previous;
+      batches = parent;
     }
     function floor(x1, z1, x2, z2, y, color, finish = 0) {
       quad([x1, y, z1], [x2, y, z1], [x2, y, z2], [x1, y, z2], color, white, finish);
@@ -314,6 +327,8 @@
     function build() {
       architecture.build({
         quad,
+        group,
+        makeTexture,
         floor,
         wall,
         box,
@@ -332,7 +347,7 @@
     }
 
     build();
-    return { walls, panels, obstacles, meshes, beams, projections, white };
+    return { walls, panels, obstacles, meshes, groups, beams, projections, white };
   }
 
   window.MemoriaMuseumScene = { buildScene, projectionPose, projectionFinish };

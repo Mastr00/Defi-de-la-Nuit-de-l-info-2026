@@ -38,6 +38,9 @@ Sous Linux ou macOS, utiliser `python3 -m http.server 8000`. Ouvrir [le musée e
 | Photos, peintures des cartels et textures | [museum-textures.js](js/museum-textures.js) |
 | Rendu WebGL et matériaux | [museum-renderer.js](js/museum-renderer.js), [museum-shaders.js](js/museum-shaders.js) |
 | Rendu de secours Canvas 2D | [museum-canvas.js](js/museum-canvas.js) |
+| Escalier, plan du sous-sol et poursuite | [basement.js](js/basement.js), [service-floor.js](js/service-floor.js) |
+| Décors mobiles, portrait et accessoires | [service-scenery.js](js/service-scenery.js), [service-art.js](js/service-art.js) |
+| Tickets et feuillet du gardien | [visit-notes.js](js/visit-notes.js) |
 | Fenêtre du jeu et restitution du contrôle à la visite | [arcade.js](js/arcade.js) |
 
 Depuis ce dossier, lancer les tests du catalogue et de la progression avec Node.js 18 ou une version ultérieure.

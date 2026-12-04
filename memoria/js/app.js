@@ -213,7 +213,7 @@
     $('progress').value = count;
     $('progress').max = exhibits.length;
     $('progress-label').textContent = `${count} / ${exhibits.length} pages`;
-    $('reset-progress').disabled = count === 0;
+    $('reset-progress').disabled = count === 0 && !window.MemoriaVisitNotes?.tickets;
     let message = 'Ouvrez une archive pour débloquer votre première page.';
     if (count) message = 'Le journal garde les archives dans votre ordre de découverte.';
     if (count === exhibits.length) message = 'Votre journal est complet.';
@@ -322,10 +322,54 @@
     if (exhibit) showExhibit(exhibit);
   }
 
+  const notes = window.MemoriaVisitNotes;
+  const loosePage = 'tux-service-note';
+  function journalIds() {
+    return notes.page ? [...state.saved, loosePage] : state.saved;
+  }
+  function ticketPocket() {
+    if (!notes.tickets) return '';
+    const tickets = notes.ticketText
+      .slice(0, notes.tickets)
+      .map((text, i) => `<li><small>IMPRIMERIE DU HALL · 00${i + 1}</small><p>${text}</p></li>`);
+    return `<aside class="ticket-pocket"><h3>Dans la pochette</h3><ul>${tickets.join('')}</ul></aside>`;
+  }
+  function registerSnapshot() {
+    const rows = state.saved.map((id) => {
+      const { title, room } = exhibitsById.get(id);
+      return { id, title: 'Passage · ' + title, room, year: 2046, era: 'future' };
+    });
+    if (rows.length === exhibits.length)
+      rows.push({
+        id: 'toit-018',
+        title: 'Entré par le toit · Verrière',
+        year: 2046,
+        era: 'future',
+      });
+    return {
+      rows,
+      context:
+        'Main courante fictive de la rotonde · Un passage par archive ouverte. Le portique compte chaque ligne comme un visiteur.',
+    };
+  }
+  function openRegister() {
+    const { rows } = registerSnapshot();
+    showDialog(
+      '<h2 id="modal-title">Main courante de la rotonde</h2>' +
+        `<p>Le portique indique <strong>${rows.length} visiteur${rows.length === 1 ? '' : 's'}</strong>.</p>` +
+        '<ol class="service-register"></ol><button class="outline" type="button" data-audit-register>Inspecter avec Data Detective</button>',
+    );
+    const list = content.querySelector('.service-register');
+    for (const row of rows) {
+      const item = document.createElement('li');
+      item.textContent = row.title;
+      list.append(item);
+    }
+  }
   function journalIndex(selected) {
-    const pages = state.saved.map((id, i) => {
+    const pages = journalIds().map((id, i) => {
       const exhibit = exhibitsById.get(id);
-      return `<option value="${id}" ${id === selected ? 'selected' : ''}>${i + 1}. ${exhibit.title}</option>`;
+      return `<option value="${id}" ${id === selected ? 'selected' : ''}>${i + 1}. ${exhibit?.title ?? 'Feuillet de Tux'}</option>`;
     });
     return `
       <label class="journal-index">
@@ -350,8 +394,9 @@
     `;
   }
 
-  function showCarnet(id = state.saved.at(-1), focusSelector) {
-    const index = state.saved.indexOf(id);
+  function showCarnet(id = journalIds().at(-1), focusSelector) {
+    const pages = journalIds();
+    const index = pages.indexOf(id);
     const missing = exhibits.length - state.saved.length;
     showDialog(`
       <h2 id="modal-title">Journal de mémoire</h2>
@@ -360,15 +405,18 @@
         index >= 0
           ? `
         ${journalIndex(id)}
-        ${journalPage(exhibitsById.get(id), index)}
+        ${id === loosePage ? '<article class="journal-page tux-note"><small>FEUILLET VOLANT · 18</small><h3 id="journal-page-title" tabindex="-1">Carnet du gardien</h3><p data-tux-hand></p></article>' : journalPage(exhibitsById.get(id), index)}
         <nav class="journal-pagination" aria-label="Tourner les pages du journal">
-          <button type="button" class="outline" data-journal-turn="previous" value="${state.saved[index - 1] ?? ''}" ${index === 0 ? 'disabled' : ''}>← Précédente</button>
-          <button type="button" class="outline" data-journal-turn="next" value="${state.saved[index + 1] ?? ''}" ${index === state.saved.length - 1 ? 'disabled' : ''}>Suivante →</button>
+          <button type="button" class="outline" data-journal-turn="previous" value="${pages[index - 1] ?? ''}" ${index === 0 ? 'disabled' : ''}>← Précédente</button>
+          <button type="button" class="outline" data-journal-turn="next" value="${pages[index + 1] ?? ''}" ${index === pages.length - 1 ? 'disabled' : ''}>Suivante →</button>
         </nav>
       `
           : '<p class="journal-empty">Journal vierge. Ouvrez votre première archive dans la galerie ou dans la chronologie.</p>'
       }
     `);
+    content.insertAdjacentHTML('beforeend', ticketPocket());
+    const handwriting = content.querySelector('[data-tux-hand]');
+    if (handwriting) handwriting.textContent = notes.page;
     if (focusSelector) {
       const control = content.querySelector(focusSelector + ':not(:disabled)');
       (control ?? $('journal-page-title'))?.focus();
@@ -411,6 +459,8 @@
     }
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.hasAttribute('data-audit-register'))
+      window.MemoriaDetective.open(registerSnapshot(), button);
     if (button.dataset.tour) changeTour(button.dataset.tour);
     if (button.dataset.journalTurn)
       showCarnet(button.value, `[data-journal-turn="${button.dataset.journalTurn}"]`);
@@ -434,6 +484,7 @@
   function resetProgress() {
     if (!confirm('Effacer toutes les pages du journal ?')) return;
     state.saved = [];
+    notes.reset();
     save();
     updateProgress();
     renderExhibits();
@@ -536,6 +587,9 @@
 
   window.MemoriaUI = {
     openExhibit,
+    openRegister,
+    refreshJournal: updateProgress,
+    firstArchive: () => exhibitsById.get(state.saved[0])?.title ?? '',
     openCarnet: () => showCarnet(),
     journalComplete: () => state.saved.length === exhibits.length,
     reducedMotion,

@@ -143,6 +143,28 @@
           float star = step(.962,value) * (1.0 - smoothstep(.055,.22,length(fract(cell)-.5)));
           base += vec3(.62,.67,.85)*star;
         }
+        // Service level has damp wallpaper, a suspended ceiling and pools of fluorescent light.
+        if (p.z > 54.0 && finish > 1.5 && finish < 2.5) {
+          float lower = clamp((p.z-54.0)/8.0, 0.0, 1.0);
+          float relativeY = p.y + 3.2*lower;
+          vec2 lightCell = mod(p.xz - vec2(0.,63.5) + 1.5, 3.0) - 1.5;
+          float pool = exp(-dot(lightCell,lightCell)*.6);
+          float damp = noise(vec2(p.x+p.z*.8,p.y*1.6)*2.1);
+          if(abs(faceNormal.y)<.45 && relativeY>.17 && relativeY<2.77){
+            float paper = .5+.5*cos((p.x+p.z)*23.0);
+            float join = smoothstep(.005,.04,abs(fract((p.x+p.z)*1.62)-.5));
+            float tide = (1.0-smoothstep(.15,.80,relativeY+damp*.30))*.18;
+            base = color*(.57+.11*paper+.10*damp+.14*pool-tide)*(.83+.17*join);
+          }else if(relativeY>2.53){
+            vec2 grid = abs(fract((p.xz+1.5)/vec2(.75,1.5))-.5);
+            float seam = smoothstep(.01,.035,min(grid.x,grid.y));
+            base = color*(.54+.22*seam+.14*pool+.04*damp);
+          }else if(relativeY<.16 && abs(faceNormal.y)>.7){
+            vec2 grid=abs(fract(p.xz/1.5)-.5);
+            float seam=smoothstep(.004,.024,min(grid.x,grid.y));
+            base=color*(.44+.14*seam+.15*damp+.29*pool);
+          }
+        }
         float fog = clamp((depth - 17.0) / 43.0, 0.0, .61);
         gl_FragColor = vec4(mix(base, vec3(.093,.084,.085), fog), 1.0);
       }

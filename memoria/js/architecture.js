@@ -283,7 +283,9 @@
     floor(-3, start, 3, end, 0, '#45443d', finishes.floor);
     for (const x of [-2.57, -2.44, 2.44, 2.57])
       floor(x, start, x + 0.032, end, 0.009, '#b49966', finishes.brass);
-    wall(-3, end, 3, end, '#54493d', 3.7, true, finishes.stone);
+    for (const side of [-1, 1])
+      wall(side * 1.5, end, side * 3, end, '#54493d', 3.7, true, finishes.stone);
+    box(0, end, 3, 0.16, 0.78, '#54493d', 2.92, finishes.stone);
     for (const side of [-1, 1]) {
       let openFrom = start;
       for (const room of rooms3d.filter((r) => r.side === side)) {
@@ -357,7 +359,7 @@
     const wood = '#624335';
     const metal = '#252b2a';
     const mint = '#a0e3c2';
-    obstacles.push({ x, z: z + 0.3, radius: 1.16 });
+    obstacles.push({ get x() { return x + window.MemoriaService.cabinetOffset(); }, z: z + 0.3, radius: 1.16 });
     floor(-1.28, z - 1.36, 1.28, z + 1.18, 0.012, '#40342b', finishes.floor);
     box(x, z + 0.4, 1.72, 1.02, 0.1, metal, 0.012, finishes.stone);
     box(x, z + 0.41, 1.62, 0.93, 0.97, wood, 0.112, finishes.stone);
@@ -618,7 +620,8 @@
     };
     rotunda(scene);
     promenade(scene);
-    arcadeCabinet(scene);
+    scene.group(() => [window.MemoriaService.cabinetOffset(), 0, 0], () => arcadeCabinet(scene));
+    window.MemoriaServiceScenery.build(scene, arcade);
     for (const room of rooms3d) gallery(scene, room);
   }
 

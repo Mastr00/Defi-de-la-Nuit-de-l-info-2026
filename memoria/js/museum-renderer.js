@@ -202,7 +202,7 @@
       const camera = cameraFor(view, w, h);
       if (!gl) {
         const animating = visible.length ? Math.floor(time * 25) : 0;
-        const frame = [w, h, view.x, view.z, view.yaw, view.pitch, animating].join('/');
+        const frame = [w, h, view.x, view.z, view.yaw, view.pitch, animating, window.MemoriaService.version].join('/');
         if (softwareView !== frame) {
           window.MemoriaMuseumCanvas.render(ctx, scene, camera, visible, time);
           softwareView = frame;
@@ -214,6 +214,16 @@
       gl.enableVertexAttribArray(loc.uv);
       gl.disableVertexAttribArray(loc.vertexTint);
       for (const mesh of scene.meshes) drawArchitecture(mesh);
+      for (const group of scene.groups) {
+        const offset = group.pose();
+        if (!offset) continue;
+        const [x, y, z, yaw = 0] = offset;
+        gl.uniform3f(loc.translation, x, y, z);
+        gl.uniform2f(loc.rotation, Math.cos(yaw), Math.sin(yaw));
+        for (const mesh of group.meshes) drawArchitecture(mesh);
+      }
+      gl.uniform3f(loc.translation, 0, 0, 0);
+      gl.uniform2f(loc.rotation, 1, 0);
       if (visible.length) drawProjections(scene.beams, visible, time);
     }
 

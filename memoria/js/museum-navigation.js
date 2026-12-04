@@ -15,7 +15,7 @@
       z: p.z,
       w,
       h,
-      eyeHeight: 1.65,
+      eyeHeight: 1.65 + window.MemoriaBasement.elevation(p.z),
       focalScale: 1 / Math.tan((65 * Math.PI) / 360),
       sy: Math.sin(p.yaw),
       cy: Math.cos(p.yaw),
@@ -31,6 +31,10 @@
     function allowed(x, z) {
       const { walls, obstacles } = getScene();
       const { atrium, corridor } = architecture;
+      if (z > corridor.end - 0.32) {
+        return window.MemoriaService.passageOpen() && window.MemoriaBasement.fits(x, z)
+          && !obstacles.some((o) => Math.hypot(x - o.x, z - o.z) < o.radius);
+      }
       const inside =
         Math.hypot(x, z - atrium.z) < atrium.radius ||
         (Math.abs(x) < 3 && z >= corridor.start && z <= corridor.end) ||
@@ -140,11 +144,11 @@
     function inspect() {
       const room = roomAt();
       const station = architecture.arcade;
-      const atArcade = !room && p.z > station.z - 5.4;
+      const atArcade = !room && p.z > station.z - 5.4 && p.z < architecture.corridor.end;
       const sy = Math.sin(p.yaw);
       const cy = Math.cos(p.yaw);
       let target = nearestArchive(room, sy, cy);
-      if (atArcade && p.z < station.z && Number.isFinite(targetScore(station, sy, cy, 4.2, 0.83))) {
+      if (atArcade && p.z < station.z && Number.isFinite(targetScore({ x: station.x + window.MemoriaService.cabinetOffset(), z: station.z }, sy, cy, 4.6, 0.79))) {
         target = station;
       }
       return {

@@ -4,15 +4,13 @@
   const dialog = document.getElementById('arcade-dialog');
   const frame = document.getElementById('arcade-frame');
   const exit = document.getElementById('arcade-exit');
-  const title = document.getElementById('arcade-title');
   const standalone = document.getElementById('arcade-link');
   const gameUrl = new URL(standalone.href);
-  const caveUrl = new URL('Pingu/cave/', gameUrl);
   const progressKey = 'memoria:pingu:solo:v1';
   const levels = 3;
   let completed = readProgress();
   let onExit;
-  let mode;
+  let caughtFish = false;
 
   function readProgress() {
     try {
@@ -41,7 +39,6 @@
     if (dialog.open || !onExit) return;
     const callback = onExit;
     onExit = undefined;
-    mode = undefined;
     frame.removeAttribute('src');
     callback();
   }
@@ -52,20 +49,11 @@
     finish();
   }
 
-  function open(callback, { replay = false } = {}) {
+  function open(callback) {
     if (dialog.open) return;
-    completed = Math.max(completed, readProgress());
-    const cave = !replay && canEnterCave();
     onExit = callback;
-    mode = cave ? 'cave' : 'game';
-    dialog.dataset.arcadeMode = mode;
-    delete dialog.dataset.arcadeReady;
-    title.textContent = cave ? 'Passage de service' : 'Tux au relais polaire';
-    frame.title = cave ? 'Sous-sol 01 · Passage de service' : 'Tux — Relais polaire';
-    standalone.hidden = cave;
-    exit.textContent = cave ? 'Revenir à la galerie' : 'Quitter le jeu';
     dialog.showModal();
-    frame.src = (cave ? caveUrl : gameUrl).href;
+    frame.src = gameUrl.href;
   }
 
   function exitOnEscape(event) {
@@ -79,12 +67,14 @@
     if (!dialog.open || event.source !== frame.contentWindow || event.origin !== gameUrl.origin)
       return;
     const { type, completed: count } = event.data ?? {};
-    if (type === 'pingu:progress' && mode === 'game') rememberProgress(count);
-    if (type === 'pingu:exit') close();
-    if (type === 'pingu:cave:ready' && mode === 'cave' && canEnterCave()) {
-      event.source.postMessage({ type: 'pingu:cave:access', granted: true }, gameUrl.origin);
-      dialog.dataset.arcadeReady = '';
+    if (type === 'pingu:progress') rememberProgress(count);
+    if (type === 'pingu:fish') {
+      caughtFish = true;
+      try {
+        localStorage.setItem('memoria:pingu:fish:v1', '1');
+      } catch {}
     }
+    if (type === 'pingu:exit') close();
   }
 
   exit.addEventListener('click', close);
@@ -106,5 +96,12 @@
     completed = Math.max(completed, readProgress());
   });
 
-  window.MemoriaArcade = { open, close, canEnterCave, isOpen: () => dialog.open };
+  function hasFish() {
+    try {
+      return caughtFish || localStorage.getItem('memoria:pingu:fish:v1') === '1';
+    } catch {
+      return caughtFish;
+    }
+  }
+  window.MemoriaArcade = { open, close, hasFish, canEnterCave, isOpen: () => dialog.open };
 })();
