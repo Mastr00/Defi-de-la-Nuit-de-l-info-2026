@@ -1,0 +1,36 @@
+name: Publier sur GitHub Pages
+on:
+  push:
+    branches: [solo]
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Préparer le site
+        run: python3 data-detective/build_pages.py museum _site
+
+      - name: Envoyer les fichiers publics
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publier
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -9,7 +9,7 @@ from public_files import DETECTIVE_STATIC_FILES
 DETECTIVE = Path(__file__).resolve().parent
 ROOT = DETECTIVE.parent
 MUSEUM_FOLDERS = ('assets', 'css', 'js')
-DEFAULT_MUSEUM = 'https://mastr00.github.io/nuit-info-2026-pages/'
+DEFAULT_MUSEUM = 'https://mastr00.github.io/Defi-de-la-Nuit-de-l-info-2026/'
 
 
 def build_detective(output, museum_url):

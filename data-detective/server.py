@@ -176,7 +176,7 @@ class Handler(BaseHTTPRequestHandler):
                 v = v.replace(
                     "style-src 'self'",
                     "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-                    "frame-src 'self' https://maxime-santarelli.github.io/Video-game-for-Kernel-Panic-Systems/",
+                    "frame-src 'self' https://mastr00.github.io/Video-game-for-Kernel-Panic-Systems/",
                 )
             self.send_header(k, v)
         if cookie:

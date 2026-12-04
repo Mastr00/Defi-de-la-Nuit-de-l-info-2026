@@ -1,9 +1,9 @@
 # Data Detective
 
-Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective explique le compteur d’archives de [MÉMORIA](https://github.com/maxime-santarelli/Defi-de-la-Nuit-de-l-info-2026), simule une incohérence et conserve le choix motivé du visiteur.
+Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective explique le compteur d’archives de [MÉMORIA](https://github.com/Mastr00/Defi-de-la-Nuit-de-l-info-2026), simule une incohérence et conserve le choix motivé du visiteur.
 
-- [Ouvrir Data Detective seul](https://mastr00.github.io/nuit-info-2026-pages/data-detective/)
-- [Ouvrir les archives de MÉMORIA](https://maxime-santarelli.github.io/Defi-de-la-Nuit-de-l-info-2026/memoria/#chronologie)
+- [Ouvrir Data Detective seul](https://mastr00.github.io/Data-Detective-from-BGH-Experts-Conseils/)
+- [Ouvrir les archives de MÉMORIA](https://mastr00.github.io/Defi-de-la-Nuit-de-l-info-2026/#chronologie)
 
 ## Rejouer le cas depuis le musée
 
@@ -31,7 +31,7 @@ Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective ex
 
 Les cinq champs contrôlés sont l’identifiant, le titre, l’année, la salle et le type. Le compteur compte les lignes retenues par les filtres. Un doublon exact répète les cinq champs. Un identifiant partagé par des lignes différentes exige une vérification de la source.
 
-Dans le musée en ligne, l’API Data Detective calcule et vérifie le résultat côté serveur. Les choix motivés sont enregistrés dans PostgreSQL et l’API contrôle la signature de chaque entrée du journal. Le navigateur conserve un identifiant de session pour retrouver le journal.
+Sur les sites personnels GitHub Pages, Data Detective vérifie le résultat dans le navigateur. Les décisions restent sur cet appareil. Le serveur Python local utilise SQLite et signe les écritures du journal.
 
 La démo autonome sur GitHub Pages utilise le même moteur de règles dans le navigateur, avec un journal local. Le serveur Python reste disponible pour une exécution locale avec un journal SQLite signé. Dans tous les cas, les simulations s’effectuent sur une copie du résultat.
 
@@ -61,7 +61,7 @@ Depuis la racine, fournir un nouveau dossier de sortie.
 python data-detective/build_pages.py detective ../data-detective-pages
 ```
 
-Le dossier obtenu est la version statique à publier depuis la racine de la branche `gh-pages`. Le dépôt source et cette version peuvent être vérifiés avec les commandes suivantes.
+La branche `solo` publie cet export automatiquement sur GitHub Pages. Le dépôt source et cette version peuvent être vérifiés avec les commandes suivantes.
 
 ```sh
 node --test data-detective/tests/engine.test.js

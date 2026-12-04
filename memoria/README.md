@@ -58,7 +58,7 @@ Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**, puis **Commencer l
 
 ## Données et stockage
 
-Les fiches distinguent les sources historiques et les projections pour le futur. La progression, les préférences et la note personnelle sont stockées dans le navigateur. Les vérifications Data Detective utilisent le journal décrit dans [le dépôt du défi](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
+Les fiches distinguent les sources historiques et les projections pour le futur. La progression, les préférences et la note personnelle sont stockées dans le navigateur. Les vérifications Data Detective utilisent le journal décrit dans [le dépôt du défi](https://github.com/Mastr00/Data-Detective-from-BGH-Experts-Conseils).
 
 [Lire le sujet national de la Nuit de l’Info 2026](https://www.nuitdelinfo.com/materiel_communication/2026/sujets/LaNuitDeLInfo2026-Sujet-1-Musee-2026.pdf)
 
