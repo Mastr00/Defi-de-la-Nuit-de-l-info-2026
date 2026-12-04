@@ -284,3 +284,62 @@ body.m3-open {
     font-size: 1.1rem;
   }
 }
+
+.arcade-viewport {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#arcade-dialog[data-arcade-mode="cave"] {
+  background: #211b15;
+  color: #f3e7cb;
+  border-color: #9a8056;
+}
+
+#arcade-dialog[data-arcade-mode="cave"] .arcade-header {
+  border-color: #9a8056;
+}
+
+#arcade-dialog[data-arcade-mode="cave"] #arcade-exit {
+  border-color: #9a8056;
+  color: #f3e7cb;
+  background: #35291d;
+}
+
+#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
+#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 50% 0 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(176deg, #342c25, #342c25 15px, #4c4031 16px, #342c25 17px);
+  border-inline-end: 2px solid #b68b53;
+  transition: transform 650ms cubic-bezier(0.65, 0, 0.3, 1);
+}
+
+#arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
+  inset: 0 0 0 50%;
+  border-inline: 2px solid #b68b53;
+}
+
+#arcade-dialog[data-arcade-ready] .arcade-viewport::before {
+  transform: translateX(-101%);
+}
+
+#arcade-dialog[data-arcade-ready] .arcade-viewport::after {
+  transform: translateX(101%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
+  #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
+    transition: none;
+  }
+}
+
+.no-motion #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::before,
+.no-motion #arcade-dialog[data-arcade-mode="cave"] .arcade-viewport::after {
+  transition: none;
+}

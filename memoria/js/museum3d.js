@@ -18,6 +18,7 @@
   let raf;
   let last = 0;
   let near = null;
+  let nearCave = false;
   let previousRoom = '';
   let projectionTime = 0;
 
@@ -45,19 +46,24 @@
       $('m3-jump').value = room?.id ?? (atArcade ? 'arcade' : 'hall');
       previousRoom = label;
     }
-    if (target !== near || locationChanged) setInteraction(target, room, atArcade);
+    const cave = target === architecture.arcade && arcade.canEnterCave();
+    if (target !== near || locationChanged || cave !== nearCave) {
+      setInteraction(target, room, atArcade, cave);
+    }
   }
 
-  function setInteraction(target, room, atArcade) {
+  function setInteraction(target, room, atArcade, cave) {
     near = target;
+    nearCave = cave;
     const playing = target === architecture.arcade;
     let hint = 'Choisissez une salle sur le plan ou avancez sous la voûte.';
     if (room) hint = 'Regardez une archive pour la lire.';
     else if (atArcade) hint = 'Tournez-vous vers la borne pour jouer.';
-    if (playing) hint = 'Tux · Relais polaire';
+    if (playing) hint = cave ? 'La serrure de la borne a cédé.' : 'Tux · Relais polaire';
     else if (target) hint = `${target.e.year} · ${target.e.title}`;
     $('m3-read').disabled = !target;
-    $('m3-action').textContent = playing ? 'Jouer' : 'Lire l’archive';
+    $('m3-replay').hidden = !cave;
+    $('m3-action').textContent = cave ? 'Descendre' : playing ? 'Jouer' : 'Lire l’archive';
     $('m3-hint').textContent = hint;
   }
 
@@ -132,11 +138,18 @@
 
   function interact() {
     if (!near || !canMove()) return;
+    if (near === architecture.arcade) openArcade();
+    else {
+      controls.release();
+      ui.openExhibit(near.e.id);
+    }
+  }
+
+  function openArcade(replay = false) {
+    if (!canMove() || near !== architecture.arcade) return;
     controls.release();
-    if (near === architecture.arcade) {
-      cancelAnimationFrame(raf);
-      arcade.open(resumeFromArcade);
-    } else ui.openExhibit(near.e.id);
+    cancelAnimationFrame(raf);
+    arcade.open(resumeFromArcade, { replay });
   }
 
   function resumeFromArcade() {
@@ -178,6 +191,7 @@
     $('m3-cancel').addEventListener('click', close);
     $('m3-start').addEventListener('click', () => showIntro(false));
     $('m3-read').addEventListener('click', interact);
+    $('m3-replay').addEventListener('click', () => openArcade(true));
     $('m3-carnet').addEventListener('click', () => {
       controls.release();
       ui.openCarnet();

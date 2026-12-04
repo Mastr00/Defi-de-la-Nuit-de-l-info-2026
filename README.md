@@ -32,7 +32,9 @@ Depuis l’accueil, cliquer sur **Entrer dans le musée 3D**. Le plan donne acc�
 
 Chaque salle a sa sculpture holographique animée, ses projecteurs et ses photos documentaires. Le réglage **Réduire les animations** fige les sculptures.
 
-L’action **Arcade** du menu et le plan de la visite donnent accès à la borne au fond de la galerie. Devant la borne, **E** ou **Jouer** ouvre Tux · Relais polaire. Le musée suspend ses commandes pendant la partie. **Quitter le jeu** permet de reprendre la visite devant la borne.
+L’action **Arcade** du menu et le plan de la visite donnent accès à la borne au fond de la galerie. Devant la borne, **E** ou **Jouer** ouvre la campagne de Tux en trois niveaux. Le musée suspend ses commandes pendant la partie. **Quitter le jeu** permet de reprendre la visite devant la borne.
+
+Lorsque les trois niveaux sont terminés et les 17 pages du journal débloquées, retournez à la borne et choisissez **Descendre**. **Rejouer** reste disponible pour retourner aux niveaux. La progression est conservée dans le navigateur.
 
 ![Salle La planète avec un hologramme rotatif, trois projecteurs et deux archives illustrées](docs/captures/visite-3d.webp)
 

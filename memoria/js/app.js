@@ -537,6 +537,7 @@
   window.MemoriaUI = {
     openExhibit,
     openCarnet: () => showCarnet(),
+    journalComplete: () => state.saved.length === exhibits.length,
     reducedMotion,
     auditSnapshot,
     isModalOpen: () => modal.open || $('dd-dialog').open || $('arcade-dialog').open,

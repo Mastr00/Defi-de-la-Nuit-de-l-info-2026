@@ -120,7 +120,13 @@
           </div>
         </div>
         <div id="exhibits" class="exhibits"></div>
-        <p><a class="text-action" href="https://mastr00.github.io/Data-Detective-from-BGH-Experts-Conseils/">Ouvrir Data Detective seul</a></p>
+        <p>
+          <a
+            class="text-action"
+            href="https://mastr00.github.io/Data-Detective-from-BGH-Experts-Conseils/"
+            >Ouvrir Data Detective seul</a
+          >
+        </p>
         <noscript><p>Activez JavaScript pour accéder aux collections interactives.</p></noscript>
       </section>
       <section id="mission" class="mission section">
@@ -197,12 +203,14 @@
         >
         <button id="arcade-exit" class="outline" type="button" autofocus>Quitter le jeu</button>
       </header>
-      <iframe
-        id="arcade-frame"
-        title="Tux — Relais polaire"
-        sandbox="allow-scripts allow-same-origin allow-forms"
-        referrerpolicy="no-referrer"
-      ></iframe>
+      <div class="arcade-viewport">
+        <iframe
+          id="arcade-frame"
+          title="Tux — Relais polaire"
+          sandbox="allow-scripts allow-same-origin allow-forms"
+          referrerpolicy="no-referrer"
+        ></iframe>
+      </div>
     </dialog>
     <div class="sr-only" role="status" id="announce"></div>
     <section id="museum3d" class="museum3d" hidden aria-label="Visite virtuelle du musée">
@@ -235,6 +243,7 @@
       <div class="m3-cross" aria-hidden="true">+</div>
       <div class="m3-caption">
         <div id="m3-hint" role="status">Approchez-vous d’une archive.</div>
+        <button id="m3-replay" type="button" hidden>Rejouer</button>
         <button id="m3-read" disabled>
           <span id="m3-action">Lire l’archive</span> <kbd>E</kbd>
         </button>
