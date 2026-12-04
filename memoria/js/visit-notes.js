@@ -31,7 +31,7 @@
           watched +
           (watched === 1 ? ' seconde.' : ' secondes.')
         : 'A commencé son journal par « ' + firstArchive + ' ».';
-    page = detail + ' A trouvé le monte-charge. Demain, je change la serrure. — Tux';
+    page = detail + ' A retrouvé mes deux clés et mis Linus.exe K.-O. avec la Nuke. Demain, je change la serrure. — Tux';
     save();
   }
   const ticketText = [

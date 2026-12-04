@@ -3,13 +3,13 @@
   const B = window.MemoriaBasement,
     notes = window.MemoriaVisitNotes;
   const chase = B.createChase();
+  const bunker = window.MemoriaBunker,
+    mission = bunker.create();
   const targets = {
     portrait: { x: -5.26, z: 5.85 },
     printer: { x: -4.7, z: 8.08 },
     register: { x: 5.18, z: 5.85 },
-    breaker: { ...B.features.B, z: B.features.B.z + 1.1 },
-    lift: { ...B.features.E, z: B.features.E.z - 1.04 },
-    guard: { x: B.features.T.x + 0.57, z: B.features.T.z + 1.18 },
+    ...bunker.targets,
   };
   let door = 0,
     opening = false,
@@ -128,6 +128,8 @@
     if (opening && !window.MemoriaArcade.canEnterCave()) {
       if (p.z > B.door - 1) Object.assign(p, { x: 0, z: B.door - 5, yaw: 0, pitch: 0 });
       opening = false;
+      mission.reset();
+      chase.reset();
       door = 0;
       revision++;
     }
@@ -153,6 +155,27 @@
       sound(true);
       say('Clac. Vous avez entendu aussi ?', 4);
     }
+    updateBunker(p, dt, reduced, moved, backwards);
+  }
+  function updateBunker(p, dt, reduced, moved, backwards) {
+    // A direct jump to the surface also cancels a paused lift ride or boss sequence.
+    if (p.z < B.door && mission.phase !== 'search') mission.reset();
+    if (mission.busy) {
+      const completed = mission.advance(dt, reduced);
+      revision++;
+      if (completed === 'chamber') {
+        Object.assign(p, bunker.arrival);
+        say('Étage −2. Linus vous attend derrière la fosse. Rejoignez le pupitre.', 5);
+      }
+      if (completed === 'won') {
+        notes.escape(window.MemoriaUI.firstArchive());
+        sound(true);
+        say('Linus.exe éliminé. Tux a glissé un feuillet dans votre journal.', 7);
+      }
+      return;
+    }
+    if (B.lowerDeck(p.z)) return;
+    if (mission.phase !== 'search') mission.reset();
     if (p.z < B.landing + B.tile) {
       if (chase.state.active) chase.reset();
       moving = false;
@@ -161,13 +184,17 @@
     }
     if (!chase.state.active) {
       chase.state.active = true;
-      say('Sous-sol 01. Réarmez le disjoncteur pour appeler le monte-charge.', 5);
+      say('Bunker nucléaire. Deux clés de service ouvrent le monte-charge du quai.', 5);
     }
     footsteps(moved < 1 ? moved : 0, dt, backwards);
-    if (chase.step(p, dt)) {
+    if (chase.step(p, dt, mission.count)) {
       chase.reset();
       Object.assign(p, { x: 0, z: B.landing - 1, yaw: 0, pitch: 0 });
-      say('Linus vous a rattrapé. Vous reprenez au pied de l’escalier.', 5);
+      say(
+        'Linus vous a rattrapé. Reprise dans l’escalier.' +
+          (mission.count ? ' Vos clés sont conservées.' : ''),
+        5,
+      );
     }
     if (chase.state.visible) revision++;
   }
@@ -177,8 +204,15 @@
       if (looking(p, 'register', 4.2)) return 'register';
       if (looking(p, 'portrait', 6, 0.9)) return 'portrait';
     }
+    if (mission.busy) return '';
     if (p.z >= B.landing) {
-      for (const id of ['breaker', 'lift', 'guard']) if (looking(p, id, 2.4, 0.42)) return id;
+      const candidates = B.lowerDeck(p.z)
+        ? ['returnLift', 'console']
+        : ['amber', 'cyan', 'lift', 'guard'];
+      for (const id of candidates) {
+        if (mission.has(id) || (id === 'console' && mission.phase !== 'chamber')) continue;
+        if (looking(p, id, 2.7, 0.48)) return id;
+      }
     }
     return '';
   }
@@ -200,29 +234,68 @@
           ? 'Le poisson du blizzard vous reconnaît. Son badge indique « Sécurité ».'
           : 'Personnel de sécurité. Le poisson vous observe.',
       );
-    if (id === 'breaker') {
-      chase.state.power = true;
+    if (mission.collect(id)) {
+      sound();
       revision++;
-      say('Le courant revient. Rejoignez le monte-charge.');
+      say(
+        bunker.keys[id].name +
+          ' récupérée. ' +
+          (mission.count === 2
+            ? 'Les deux clés sont réunies. Direction le quai de fret.'
+            : 'Il en reste une.'),
+        4,
+      );
     }
     if (id === 'lift') {
-      if (!chase.state.power) {
-        say('Hors service. Suivez les conduites jusqu’au disjoncteur.');
+      if (!mission.board()) {
+        say(
+          'Cabine verrouillée. Il manque ' +
+            (mission.count === 0
+              ? 'les deux clés.'
+              : mission.has('amber')
+                ? 'la clé cyan du dortoir.'
+                : 'la clé ambre des archives.'),
+        );
         return;
       }
-      notes.escape(ui.firstArchive());
       chase.reset();
-      Object.assign(pose, { x: 1.65, z: 51.4, yaw: Math.PI, pitch: 0 });
-      say('De retour dans la galerie. Un feuillet signé Tux dépasse du journal.', 7);
+      sound(true);
+      revision++;
+      Object.assign(pose, { x: B.features.E.x, z: B.features.E.z - 0.8, yaw: 0, pitch: 0 });
+      say('Le monte-charge descend…', 2);
+    }
+    if (id === 'console' && mission.fire()) {
+      Object.assign(pose, { x: 0, z: bunker.targets.console.z - 2.0, yaw: 0, pitch: 0.09 });
+      sound(true);
+      revision++;
+      say('NUKE !', 2.6);
+    }
+    if (id === 'returnLift') {
+      if (mission.phase === 'won') {
+        mission.reset();
+        chase.reset();
+        revision++;
+        Object.assign(pose, { x: 1.65, z: 51.4, yaw: Math.PI, pitch: 0 });
+        say('Retour à la galerie. Le feuillet de Tux vous attend dans le journal.', 6);
+      } else if (mission.phase === 'chamber') {
+        mission.backToQuay();
+        revision++;
+        Object.assign(pose, { x: B.features.E.x, z: B.features.E.z - 0.8, yaw: Math.PI, pitch: 0 });
+        say('Quai de fret. Vos clés sont conservées.');
+      }
     }
   }
   function caption(p) {
     if (remaining > 0) return notice;
     if (p.z < B.door) return '';
-    if (p.z < B.landing + B.tile) return 'Escalier de service · Sous-sol 01';
-    return chase.state.power
-      ? 'Le monte-charge est sous tension.'
-      : 'Local électrique · Cherchez le disjoncteur.';
+    if (B.lowerDeck(p.z))
+      return mission.phase === 'won'
+        ? 'Le boss est vaincu. Reprenez le monte-charge.'
+        : 'Rejoignez le pupitre devant la fosse.';
+    if (p.z < B.landing + B.tile) return 'Escalier de service · Bunker nucléaire';
+    return mission.count === 2
+      ? 'Le monte-charge se trouve au fond du quai.'
+      : 'Les archives et le dortoir gardent chacun une clé.';
   }
   window.MemoriaService = {
     update,
@@ -232,6 +305,7 @@
     startDoor,
     toggleSound,
     chase: chase.state,
+    mission,
     targets,
     passageOpen: () => door >= 0.98,
     cabinetOffset: () => -1.84 * door,

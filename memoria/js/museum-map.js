@@ -4,26 +4,49 @@
 
   function cellarMap(c, p) {
     const B = window.MemoriaBasement,
-      side = 23;
-    const sx = (x) => 26 + (x / B.tile + 1.5) * side;
-    const sz = (z) => 215 - ((z - B.landing) / B.tile) * side;
+      game = window.MemoriaBunker,
+      m = window.MemoriaService.mission;
+    const lower = B.lowerDeck(p.z),
+      side = 12.4,
+      xCenter = 120,
+      base = 226;
+    const sx = lower ? (x) => 120 + x * 10 : (x) => xCenter + (x / B.tile) * side;
+    const sz = lower
+      ? (z) => 254 - (z - B.chamber.z1) * 9.4
+      : (z) => base - ((z - B.landing) / B.tile) * side;
     c.clearRect(0, 0, 240, 300);
-    c.fillStyle = '#766e53';
-    for (let row = 0; row < B.layout.length; row++)
-      for (let col = 0; col < B.layout[row].length; col++)
-        if (B.open(col, row))
-          c.fillRect(26 + col * side, 215 - (row + 1) * side, side + 0.5, side + 0.5);
-    c.fillRect(sx(-1.5), sz(B.landing), side, sz(B.door) - sz(B.landing));
-    c.font = 'bold 14px sans-serif';
     c.textAlign = 'center';
+    c.font = 'bold 14px sans-serif';
     c.fillStyle = '#efe4c2';
-    c.fillText('SOUS-SOL 01', 120, 28);
-    for (const [id, label] of [
-      ['B', '⚡'],
-      ['E', '↑'],
-    ]) {
-      const pos = B.features[id];
-      c.fillText(label, sx(pos.x), sz(pos.z) + 5);
+    c.fillText(lower ? 'CHAMBRE DE LANCEMENT' : 'ABRI ATOME  /  −1', 120, 28);
+    if (lower) {
+      const ch = B.chamber;
+      c.fillStyle = '#405558';
+      c.fillRect(sx(ch.x1), sz(ch.z2), 120, sz(ch.z1) - sz(ch.z2));
+      c.fillStyle = '#8c7657';
+      c.fillRect(sx(ch.x1), sz(ch.barrier), 120, 2);
+      c.fillStyle = '#ffcf88';
+      c.fillText(m.phase === 'won' ? 'K.-O.' : 'LINUS', 120, sz(game.boss.z));
+      c.fillText('↑', 120, sz(ch.z1) + 2);
+    } else {
+      c.fillStyle = '#69736a';
+      B.layout.forEach((line, row) =>
+        [...line].forEach((_, col) => {
+          if (!B.open(col, row)) return;
+          const { x, z } = B.center(col, row);
+          c.fillRect(sx(x) - side / 2, sz(z) - side / 2, side + 0.4, side + 0.4);
+        }),
+      );
+      c.fillRect(xCenter - side / 2, base, side, sz(B.door) - base);
+      for (const [id, key] of Object.entries(game.keys)) {
+        if (m.has(id)) continue;
+        c.fillStyle = key.color;
+        c.fillText(id === 'amber' ? 'A' : 'C', sx(key.point.x), sz(key.point.z) + 4);
+      }
+      c.fillStyle = '#fff0c8';
+      c.fillText('↕', sx(B.features.E.x), sz(B.features.E.z) + 5);
+      c.font = '13px sans-serif';
+      c.fillText('A · Archives     C · Dortoir     ↕ · Fret', 120, 285);
     }
     marker(c, sx(p.x), sz(p.z), p.yaw);
   }

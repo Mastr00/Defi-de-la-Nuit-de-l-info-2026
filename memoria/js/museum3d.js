@@ -27,7 +27,10 @@
     portrait: 'Lire le cartel',
     printer: 'Appuyer',
     register: 'Lire le registre',
-    breaker: 'Réarmer',
+    amber: 'Prendre la clé ambre',
+    cyan: 'Prendre la clé cyan',
+    console: 'Nuke !',
+    returnLift: 'Reprendre la cabine',
     lift: 'Appeler la cabine',
     guard: 'Lire la pancarte',
   };
@@ -35,7 +38,8 @@
   let projectionTime = 0;
 
   const canExit = () => active && !arcade.isOpen() && !ui.isModalOpen();
-  const canMove = () => canExit() && $('m3-intro').hidden;
+  const canExplore = () => canExit() && $('m3-intro').hidden;
+  const canMove = () => canExplore() && !service.mission.busy;
   const controls = window.MemoriaMuseumControls.bind({
     root,
     canvas,
@@ -53,7 +57,8 @@
     else if (atArcade) label = 'Borne d’arcade';
 
     const below = navigation.pose.z >= basement.door;
-    if (below) label = navigation.pose.z < basement.landing ? 'Escalier de service' : 'Sous-sol 01';
+    if (below) label = window.MemoriaBunker.sector(navigation.pose);
+    updateBunkerStatus(below);
     const locationChanged = label !== previousRoom;
     if (locationChanged) {
       $('m3-location').textContent = label;
@@ -76,6 +81,26 @@
     }
   }
 
+  function updateBunkerStatus(below) {
+    const { mission } = service,
+      el = $('m3-bunker-state');
+    const inBunker = below && navigation.pose.z >= basement.landing;
+    el.hidden = !inBunker;
+    $('m3-jump').disabled = mission.busy;
+    if (!inBunker) return;
+    const message = {
+      search:
+        'Clés du monte-charge · ' +
+        mission.count +
+        '/2' +
+        (mission.count === 1 ? (mission.has('amber') ? ' · Ambre' : ' · Cyan') : ''),
+      descending: 'Cabine en descente · −2',
+      chamber: 'Chambre de lancement · Linus.exe',
+      blast: 'NUKE · Impact en cours',
+      won: 'Victoire · Linus.exe éliminé',
+    }[mission.phase];
+    if (el.textContent !== message) el.textContent = message;
+  }
   function setInteraction(target, room, atArcade, cave) {
     near = target;
     nearCave = cave;
@@ -90,7 +115,10 @@
         portrait: 'Portrait de Linus',
         printer: 'Ne pas appuyer',
         register: 'Main courante du hall',
-        breaker: 'Tableau électrique',
+        amber: 'Archives',
+        cyan: 'Dortoir',
+        console: 'Bonus nucléaire',
+        returnLift: 'Monte-charge',
         lift: 'Monte-charge de service',
         guard: 'Personnel de sécurité',
       }[special];
@@ -114,8 +142,8 @@
     last = t;
     if (ui.reducedMotion()) projectionTime = 0;
     else if (!ui.isModalOpen()) projectionTime += dt;
-    if (canMove() && !document.hidden) {
-      navigation.walk(dt, controls.pressed);
+    if (canExplore() && !document.hidden) {
+      if (canMove()) navigation.walk(dt, controls.pressed);
       service.update(navigation.pose, dt, ui.reducedMotion());
       updateLocationAndTarget();
     }
@@ -181,7 +209,7 @@
   function interact() {
     if (!canMove()) return;
     if (special) {
-      if (special === 'register') controls.release();
+      if (['register', 'lift', 'console', 'returnLift'].includes(special)) controls.release();
       service.interact(special, navigation.pose, ui);
       if (special === 'printer') ui.refreshJournal();
       updateLocationAndTarget();
@@ -259,7 +287,7 @@
     $('m3-verify').addEventListener('click', verifyGallery);
     $('m3-jump').append(...architecture.rooms.map((room) => new Option(room.name, room.id)));
     $('m3-jump').append(new Option('Borne d’arcade', 'arcade'));
-    const floorLabel = new Option('Sous-sol 01', 'basement');
+    const floorLabel = new Option('Complexe souterrain', 'basement');
     floorLabel.disabled = true;
     floorLabel.hidden = true;
     $('m3-jump').append(floorLabel);

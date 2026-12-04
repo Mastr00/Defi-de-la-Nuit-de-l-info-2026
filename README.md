@@ -34,9 +34,14 @@ Chaque salle a sa sculpture holographique animée, ses projecteurs et ses photos
 
 L’action **Arcade** du menu et le plan de la visite donnent accès à la borne au fond de la galerie. Devant la borne, **E** ou **Jouer** ouvre la campagne de Tux en trois niveaux. Le musée suspend ses commandes pendant la partie. **Quitter le jeu** permet de reprendre la visite devant la borne.
 
-Lorsque les trois niveaux sont terminés et les 17 pages du journal débloquées, choisissez **Ouvrir le passage** devant la borne. Elle coulisse sur son rail et dégage un escalier. Descendez à pied dans les réserves, réarmez le disjoncteur et prenez le monte-charge avant que Linus vous rattrape. Le plan suit votre étage. Vous pouvez aussi remonter par l’escalier. **Son coupé** permet d’activer les bruits de pas. La progression est conservée dans le navigateur.
+Lorsque les trois niveaux sont terminés et les 17 pages du journal débloquées, choisissez **Ouvrir le passage** devant la borne. Elle coulisse sur son rail et dégage l’escalier du bunker nucléaire.
+
+### Le bunker d’Abri Atome
+La clé ambre des archives et la clé cyan du dortoir ouvrent le monte-charge du quai de fret. Vous pouvez les récupérer dans les deux ordres. Si Linus vous rattrape, vous reprenez au pied de l’escalier avec vos clés. À l’étage −2, approchez du pupitre de la chambre de lancement et déclenchez le bonus **Nuke !** pour vaincre Linus.exe. La cabine vous ramène ensuite dans la galerie. Le journal et les victoires de Pingu sont conservés après rechargement. Les clés sont propres à la partie en cours.
 
 ![Escalier éclairé par des tubes fluorescents derrière la borne du musée](docs/captures/escalier-service.webp)
+
+![Le pupitre de la chambre de lancement devant le boss Linus.exe au deuxième sous-sol](docs/captures/chambre-lancement.webp)
 
 ![Salle La planète avec un hologramme rotatif, trois projecteurs et deux archives illustrées](docs/captures/visite-3d.webp)
 
@@ -46,7 +51,7 @@ Photos des archives par Abby Hall (U.S. EPA) et NOAA/NDBC, dans le domaine publi
 
 Ouvrir une archive dans la chronologie, pendant la visite guidée ou en 3D débloque sa page. Le journal conserve les découvertes dans l’ordre où vous les avez faites. Le sommaire et les flèches permettent de feuilleter les pages débloquées et de relire les archives.
 
-Dans la rotonde, examinez le portrait, le bouton de l’imprimerie et la main courante. Les tickets se glissent dans la pochette du journal. Une évasion réussie ajoute un feuillet de Tux après la dernière archive.
+Dans la rotonde, examinez le portrait, le bouton de l’imprimerie et la main courante. Les tickets se glissent dans la pochette du journal. La victoire sur Linus.exe ajoute un feuillet de Tux après la dernière archive.
 
 ![Le journal ouvert sur l’archive des premières images de Webb](docs/captures/journal.webp)
 

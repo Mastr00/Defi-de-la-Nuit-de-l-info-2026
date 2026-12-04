@@ -143,18 +143,19 @@
           float star = step(.962,value) * (1.0 - smoothstep(.055,.22,length(fract(cell)-.5)));
           base += vec3(.62,.67,.85)*star;
         }
-        // Service level has damp wallpaper, a suspended ceiling and pools of fluorescent light.
+        // Cast concrete panels, form ties and fluorescent pools in the underground complex.
         if (p.z > 54.0 && finish > 1.5 && finish < 2.5) {
           float lower = clamp((p.z-54.0)/8.0, 0.0, 1.0);
-          float relativeY = p.y + 3.2*lower;
+          float relativeY = p.y + (p.z >= 116.0 ? 9.2 : 3.2*lower);
           vec2 lightCell = mod(p.xz - vec2(0.,63.5) + 1.5, 3.0) - 1.5;
           float pool = exp(-dot(lightCell,lightCell)*.6);
           float damp = noise(vec2(p.x+p.z*.8,p.y*1.6)*2.1);
           if(abs(faceNormal.y)<.45 && relativeY>.17 && relativeY<2.77){
-            float paper = .5+.5*cos((p.x+p.z)*23.0);
-            float join = smoothstep(.005,.04,abs(fract((p.x+p.z)*1.62)-.5));
-            float tide = (1.0-smoothstep(.15,.80,relativeY+damp*.30))*.18;
-            base = color*(.57+.11*paper+.10*damp+.14*pool-tide)*(.83+.17*join);
+            vec2 panel = fract(vec2((p.x+p.z)/2.4,relativeY/1.26));
+            vec2 edge = min(panel,1.0-panel);
+            float joint = smoothstep(.004,.027,min(edge.x,edge.y));
+            float tie = smoothstep(.012,.036,length(abs(panel-.5)-vec2(.34,.32)));
+            base = color*(.65+.14*damp+.12*pool)*(.81+.19*joint)*(.72+.28*tie);
           }else if(relativeY>2.53){
             vec2 grid = abs(fract((p.xz+1.5)/vec2(.75,1.5))-.5);
             float seam = smoothstep(.01,.035,min(grid.x,grid.y));

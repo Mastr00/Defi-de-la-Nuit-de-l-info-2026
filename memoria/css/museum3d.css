@@ -121,6 +121,19 @@ body.m3-open {
   background: #29231f;
 }
 
+.m3-bunker-state {
+  position: absolute;
+  inset-inline-start: clamp(10px, 2vw, 24px);
+  top: 82px;
+  max-width: min(52vw, 24rem);
+  padding: .42rem .65rem;
+  color: #f9dfa2;
+  background: #222c2b;
+  border-inline-start: 3px solid #e8ac55;
+  font: 600 .78rem/1.35 ui-monospace, monospace;
+  pointer-events: none;
+}
+
 .m3-cross {
   position: absolute;
   inset: 50% auto auto 50%;

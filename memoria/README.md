@@ -39,6 +39,7 @@ Sous Linux ou macOS, utiliser `python3 -m http.server 8000`. Ouvrir [le musée e
 | Rendu WebGL et matériaux | [museum-renderer.js](js/museum-renderer.js), [museum-shaders.js](js/museum-shaders.js) |
 | Rendu de secours Canvas 2D | [museum-canvas.js](js/museum-canvas.js) |
 | Escalier, plan du sous-sol et poursuite | [basement.js](js/basement.js), [service-floor.js](js/service-floor.js) |
+| Clés, monte-charge et combat final du bunker | [bunker-mission.js](js/bunker-mission.js), [bunker-scenery.js](js/bunker-scenery.js) |
 | Décors mobiles, portrait et accessoires | [service-scenery.js](js/service-scenery.js), [service-art.js](js/service-art.js) |
 | Tickets et feuillet du gardien | [visit-notes.js](js/visit-notes.js) |
 | Fenêtre du jeu et restitution du contrôle à la visite | [arcade.js](js/arcade.js) |
