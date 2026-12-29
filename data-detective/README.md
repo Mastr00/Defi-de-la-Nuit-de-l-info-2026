@@ -1,8 +1,8 @@
 # Data Detective
 
-Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective explique le compteur d’archives de [MÉMORIA](https://github.com/maxime-santarelli/Defi-de-la-Nuit-de-l-info-2026), simule une incohérence et conserve le choix motivé du visiteur.
+Défi de BGH Experts & Conseils pour la Nuit de l’Info 2026. Data Detective explique le compteur d’archives de [MÉMORIA](https://github.com/Mastr00/Defi-de-la-Nuit-de-l-info-2026), simule une incohérence et conserve le choix motivé du visiteur.
 
-- [Ouvrir Data Detective seul](https://mastr00.github.io/nuit-info-2026-pages/data-detective/)
+- [Ouvrir Data Detective seul](https://mastr00.github.io/Data-Detective-from-BGH-Experts-Conseils/)
 - [Ouvrir les archives de MÉMORIA](https://maxime-santarelli.github.io/Defi-de-la-Nuit-de-l-info-2026/memoria/#chronologie)
 
 ## Rejouer le cas depuis le musée

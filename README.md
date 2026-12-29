@@ -44,7 +44,7 @@ Ouvrir une archive dans la chronologie, pendant la visite guidée ou en 3D débl
 
 ## Data Detective
 
-Depuis **Archives**, **Vérifier le compteur** envoie les lignes filtrées au serveur Data Detective. Les décisions et leurs motifs sont consultables dans le journal signé. Le parcours du jury et la version autonome sont documentés dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils).
+Depuis **Archives**, **Vérifier le compteur** envoie les lignes filtrées au serveur Data Detective. Les décisions et leurs motifs sont consultables dans le journal signé. Le parcours du jury et la version autonome sont documentés dans le [dépôt Data Detective](https://github.com/Mastr00/Data-Detective-from-BGH-Experts-Conseils).
 
 ## Tests
 
@@ -64,9 +64,9 @@ Le [guide du musée](memoria/README.md) détaille les modes de rendu, les comman
 - Modifier une salle, une archive ou une question dans [le catalogue](memoria/js/data.js).
 - Modifier la forme des salles, les socles et l’emplacement de la borne dans [l’architecture 3D](memoria/js/architecture.js).
 - Modifier les collisions, les points de vue et la sélection des archives dans [la navigation 3D](memoria/js/museum-navigation.js).
-- Modifier la fenêtre de jeu et le retour à la visite dans [la borne d’arcade](memoria/js/arcade.js). Le jeu [Tux · Relais polaire](https://github.com/maxime-santarelli/Video-game-for-Kernel-Panic-Systems) est maintenu dans son propre dépôt.
+- Modifier la fenêtre de jeu et le retour à la visite dans [la borne d’arcade](memoria/js/arcade.js). Le jeu [Tux · Relais polaire](https://github.com/Mastr00/Video-game-for-Kernel-Panic-Systems) est maintenu dans son propre dépôt.
 
-Faites les changements du module dans le [dépôt Data Detective](https://github.com/maxime-santarelli/Data-Detective-from-BGH-Experts-Conseils), puis synchronisez la copie embarquée depuis le dossier du musée. Remplacez le chemin si votre clone a un autre nom.
+Faites les changements du module dans le [dépôt Data Detective](https://github.com/Mastr00/Data-Detective-from-BGH-Experts-Conseils), puis synchronisez la copie embarquée depuis le dossier du musée. Remplacez le chemin si votre clone a un autre nom.
 
 ```sh
 python scripts/sync-detective.py ../data-detective
